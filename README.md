@@ -80,4 +80,4 @@ Visitors who prefer less motion, or whose device can't show or keep up with the 
 | `public/*-privacy/` | Privacy policies of separate apps, not part of this site |
 | `archive/` | Images and files the site no longer uses, not deployed |
 
-`public/og.jpg` is the image shown when the site is shared. Absolute share links and the sitemap need the production domain, which Vercel provides through `VERCEL_PROJECT_PRODUCTION_URL`.
+`public/icon.svg` is the icon in the browser tab, `public/apple-touch-icon.png` the one on a phone’s home screen. `public/og.jpg` is the image shown when the site is shared. Absolute share links and the sitemap need the production domain, which Vercel provides through `VERCEL_PROJECT_PRODUCTION_URL`.
