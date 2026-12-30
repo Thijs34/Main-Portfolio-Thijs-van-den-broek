@@ -44,6 +44,8 @@ export const startStage = (surface: HTMLCanvasElement, sources: ScreenSource[], 
 
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = surface;
+    // Minimised or covered, the window can have no size at all. Nothing changes until it is back.
+    if (!width || !height) return;
     const next = `${width}x${height}@${density}`;
     if (next !== size) world?.resize(width, height, density);
     if (world) size = next;
@@ -169,7 +171,8 @@ export const startStage = (surface: HTMLCanvasElement, sources: ScreenSource[], 
       const { World } = await import("./world");
       if (cancelled) return;
       const next = new World(surface, sources);
-      next.resize(surface.clientWidth, surface.clientHeight, density);
+      // Without a size yet, any size will do: the real one follows as soon as there is one.
+      next.resize(surface.clientWidth || 1, surface.clientHeight || 1, density);
       await next.prepare();
       if (cancelled) {
         next.dispose();
