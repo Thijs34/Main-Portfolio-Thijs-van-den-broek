@@ -24,7 +24,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { filmsPlay, filmUrl } from "../lib/films";
+import { filmsPlay } from "../lib/films";
 import { imageUrl, type ResponsiveImage } from "../lib/images";
 import { smallScreen } from "../lib/screen";
 import { Film } from "./film";
@@ -197,7 +197,7 @@ export class World {
 
   private addScreen(loader: ImageBitmapLoader, { image, color, film: path, panels = 1 }: ScreenSource) {
     const halo = SCREEN.clone().multiplyScalar(2.6);
-    const film = path ? new Film(filmUrl(path)) : null;
+    const film = path ? new Film(path) : null;
     const shared = {
       uMap: { value: null as Texture | null },
       uReady: { value: 0 },
@@ -237,7 +237,7 @@ export class World {
     this.solid.add(group);
     this.screens.push({ screen, halo: haloMaterial, group, from: 0, film });
 
-    loader.load(imageUrl(image, smallScreen() ? 960 : 1600), (bitmap) => {
+    loader.load(imageUrl(image, smallScreen() ? 960 : 1920), (bitmap) => {
       const texture = new Texture(bitmap);
       texture.flipY = false;
       texture.needsUpdate = true;

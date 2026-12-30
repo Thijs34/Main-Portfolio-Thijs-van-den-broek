@@ -22,14 +22,21 @@ export const Loop = ({ film, active = true, mirror, children }: Props) => {
     const video = ref.current!;
     video.muted = true;
     if (!play) return;
-    const observer = new IntersectionObserver(([{ isIntersecting }]) => {
-      if (!isIntersecting) return video.pause();
-      if (!video.src) video.src = filmUrl(film);
+    let visible = false;
+    const observer = new IntersectionObserver(async ([{ isIntersecting }]) => {
+      visible = isIntersecting;
+      if (!visible) return video.pause();
+      if (!video.src) {
+        const url = await filmUrl(film);
+        if (!visible) return;
+        if (!video.src) video.src = url;
+      }
       // Not allowed to start, on a phone that saves its battery for example: the image stays.
       video.play().catch(() => {});
     });
     observer.observe(video);
     return () => {
+      visible = false;
       observer.disconnect();
       video.pause();
     };

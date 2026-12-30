@@ -1,8 +1,8 @@
+import { Sharpness } from "./sharpness";
 import type { ScreenSource, World } from "./world";
 
 /** Part of a window height in which the page already stands still but the camera is still on its way. */
 const SETTLE = 0.22;
-const MAX_DENSITY = 1.5;
 
 /** Back to the plain page, see [data-scene] in index.css. */
 const fallBack = () => delete document.documentElement.dataset.scene;
@@ -24,8 +24,7 @@ export const startStage = (surface: HTMLCanvasElement, sources: ScreenSource[], 
   let last = performance.now();
   let progress = -1;
   let shown = -1;
-  let density = Math.min(window.devicePixelRatio, MAX_DENSITY);
-  let slowFrames = 0;
+  const sharpness = new Sharpness();
   let size = "";
   let world: World | null = null;
 
@@ -46,6 +45,7 @@ export const startStage = (surface: HTMLCanvasElement, sources: ScreenSource[], 
     const { clientWidth: width, clientHeight: height } = surface;
     // Minimised or covered, the window can have no size at all. Nothing changes until it is back.
     if (!width || !height) return;
+    const density = sharpness.density(width, height);
     const next = `${width}x${height}@${density}`;
     if (next !== size) world?.resize(width, height, density);
     if (world) size = next;
@@ -91,17 +91,10 @@ export const startStage = (surface: HTMLCanvasElement, sources: ScreenSource[], 
     world.linger += (linger - world.linger) * follow;
     world.frame(dt);
 
-    // Too slow for this device: draw fewer pixels, and without any left to give, show the plain page.
-    slowFrames = elapsed > 24 && elapsed < 1000 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
-    if (slowFrames > 40) {
-      slowFrames = 0;
-      if (density > 0.8) {
-        density = Math.max(0.75, density * 0.75);
-        resize();
-      } else if (elapsed > 60) {
-        giveUp();
-      }
-    }
+    // Too slow for this device: draw fewer pixels, or show the plain page if that is not enough.
+    const step = sharpness.next(elapsed);
+    if (step === "resize") resize();
+    else if (step === "give up") giveUp();
   };
 
   const onPointer = (event: PointerEvent) => {
@@ -172,7 +165,9 @@ export const startStage = (surface: HTMLCanvasElement, sources: ScreenSource[], 
       if (cancelled) return;
       const next = new World(surface, sources);
       // Without a size yet, any size will do: the real one follows as soon as there is one.
-      next.resize(surface.clientWidth || 1, surface.clientHeight || 1, density);
+      const width = surface.clientWidth || 1;
+      const height = surface.clientHeight || 1;
+      next.resize(width, height, sharpness.density(width, height));
       await next.prepare();
       if (cancelled) {
         next.dispose();

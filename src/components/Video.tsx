@@ -24,6 +24,10 @@ export const Poster = ({ video, sizes, priority = false }: PosterProps) =>
     />
   );
 
+const load = (film: string) => (video: HTMLVideoElement | null) => {
+  if (video && !video.src) filmUrl(film).then((url) => (video.src = url));
+};
+
 /** Loads the film or YouTube's player only after a click. Until then it is a single image. */
 export const Video = ({ video, priority = false }: { video: AnyVideo; priority?: boolean }) => {
   const { t } = useLanguage();
@@ -31,7 +35,7 @@ export const Video = ({ video, priority = false }: { video: AnyVideo; priority?:
   const title = t(video.title);
 
   if (playing && "film" in video) {
-    return <video src={filmUrl(video.film)} controls autoPlay playsInline aria-label={title} className="video" />;
+    return <video ref={load(video.film)} controls autoPlay playsInline aria-label={title} className="video" />;
   }
 
   if (playing && "youtubeId" in video) {

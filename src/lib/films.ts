@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import { smallScreen } from "./screen";
 
 /**
- * Every MP4 in src/assets/projects. A film that is used large can have a lighter version for phones
- * next to it: "film-small.mp4" beside "film.mp4".
+ * Every MP4 in src/assets/projects. Next to "film.mp4" there can be two more versions of it:
+ * "film-small.mp4" for phones, and "film-av1.mp4", which looks better at the same file size.
  */
 const films = import.meta.glob<string>("../assets/projects/**/*.mp4", {
   eager: true,
@@ -11,12 +11,33 @@ const films = import.meta.glob<string>("../assets/projects/**/*.mp4", {
   query: "?url",
 });
 
-/** `path` is relative to src/assets/projects, for example "rebound/film.mp4". */
-export const filmUrl = (path: string) => {
-  const url = films[`../assets/projects/${path}`];
-  if (!url) throw new Error(`Film not found: src/assets/projects/${path}`);
-  const small = films[`../assets/projects/${path.replace(/\.mp4$/, "-small.mp4")}`];
-  return (smallScreen() && small) || url;
+/** Whether this device has a chip that plays AV1. Without one, playing it costs too much power. */
+let av1: Promise<boolean> | undefined;
+const playsAv1 = () =>
+  (av1 ??= (async () => {
+    try {
+      const { supported, powerEfficient } = await navigator.mediaCapabilities.decodingInfo({
+        type: "file",
+        video: {
+          contentType: 'video/mp4; codecs="av01.0.09M.10"',
+          width: 1920,
+          height: 1080,
+          bitrate: 6_000_000,
+          framerate: 60,
+        },
+      });
+      return supported && powerEfficient;
+    } catch {
+      return false;
+    }
+  })());
+
+/** The best version for this device. `path` is relative to src/assets/projects, for example "rebound/film.mp4". */
+export const filmUrl = async (path: string) => {
+  const version = (suffix: string) => films[`../assets/projects/${path.replace(/\.mp4$/, `${suffix}.mp4`)}`];
+  if (!version("")) throw new Error(`Film not found: src/assets/projects/${path}`);
+  if (smallScreen() && version("-small")) return version("-small");
+  return version("-av1") && (await playsAv1()) ? version("-av1") : version("");
 };
 
 type Connection = { saveData?: boolean };

@@ -10,7 +10,7 @@ export type ResponsiveImage = {
 const images = import.meta.glob<ResponsiveImage>("../assets/projects/**/*.{png,jpg,jpeg,webp}", {
   eager: true,
   import: "default",
-  query: { w: "480;960;1600", format: "webp", quality: "80", as: "picture", withoutEnlargement: "true" },
+  query: { w: "480;960;1440;1920;2560", format: "webp", quality: "88", as: "picture", withoutEnlargement: "true" },
 });
 
 /** The address of the smallest version that is at least this wide. */

@@ -168,15 +168,18 @@ const screenPicture = /* glsl */ `
     return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
   }
 
+  // Slightly sharper than the graphics card would choose, or small text on a screen gets soft.
+  const float SHARPER = -0.6;
+
   // The image, until the film is there.
   vec3 picture(vec2 at) {
-    vec3 image = texture2D(uMap, at).rgb * uReady;
-    return uFilmReady > 0.0 ? mix(image, decode(texture2D(uFilm, at).rgb), uFilmReady) : image;
+    vec3 image = texture2D(uMap, at, SHARPER).rgb * uReady;
+    return uFilmReady > 0.0 ? mix(image, decode(texture2D(uFilm, at, SHARPER).rgb), uFilmReady) : image;
   }
 
   vec3 blurredPicture(vec2 at) {
-    vec3 image = textureLod(uMap, at, 7.0).rgb * uReady;
-    return uFilmReady > 0.0 ? mix(image, decode(textureLod(uFilm, at, 6.5).rgb), uFilmReady) : image;
+    vec3 image = textureLod(uMap, at, 7.3).rgb * uReady;
+    return uFilmReady > 0.0 ? mix(image, decode(textureLod(uFilm, at, 7.1).rgb), uFilmReady) : image;
   }
 `;
 
