@@ -1,13 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Thijs van den Broek</title>
+    <!-- Fades from one page to the next. This has to be known before the stylesheet has loaded. -->
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <!-- The homepage is a 3D scene, except for people who prefer less motion or have no WebGL. -->
+    <script>
+      if (window.WebGL2RenderingContext && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.dataset.scene = "on";
+      }
+    </script>
+    <!--meta-->
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2"
+    />
+    <!-- Fetch a page as soon as someone hovers over its link. -->
+    <script type="speculationrules">
+      { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <!--english-->
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
